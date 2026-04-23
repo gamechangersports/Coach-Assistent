@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aanwezigheid JO19-1 — Olde Veste</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; min-height: 100vh; }
+.app { max-width: 480px; margin: 0 auto; padding: 1.25rem; }
+.header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.5px solid #e0e0d8; }
+.logo { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #1a56db; padding: 4px; }
+.header-title { font-size: 17px; font-weight: 500; color: #1a1a1a; }
+.header-sub { font-size: 13px; color: #888; }
+.card { background: #fff; border: 0.5px solid #e0e0d8; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 12px; }
+label { font-size: 13px; color: #888; display: block; margin-bottom: 6px; }
+.name-row { display: flex; gap: 8px; }
+.name-row input { flex: 1; font-size: 14px; padding: 8px 12px; border: 0.5px solid #ccc; border-radius: 8px; background: #fff; color: #1a1a1a; font-family: inherit; }
+.name-row button { font-size: 13px; padding: 8px 16px; border: 0.5px solid #a4c2f7; border-radius: 8px; background: #e8f0fc; color: #1a56db; cursor: pointer; font-weight: 500; white-space: nowrap; }
+.greeting { font-size: 15px; font-weight: 500; color: #1a1a1a; margin-bottom: 4px; }
+.greeting-sub { font-size: 13px; color: #888; }
+.event-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.date-box { min-width: 44px; text-align: center; flex-shrink: 0; }
+.date-num { font-size: 22px; font-weight: 500; color: #1a1a1a; line-height: 1; }
+.date-mon { font-size: 11px; color: #888; text-transform: uppercase; }
+.date-day { font-size: 10px; color: #aaa; text-transform: uppercase; margin-top: 1px; }
+.ev-info { flex: 1; }
+.ev-title { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+.ev-time { font-size: 12px; color: #888; margin-top: 2px; }
+.ev-loc { font-size: 11px; color: #aaa; margin-top: 2px; }
+.pres-btns { display: flex; gap: 8px; margin-bottom: 10px; }
+.pres-btn { flex: 1; padding: 9px; border-radius: 8px; border: 0.5px solid #ddd; background: transparent; font-size: 13px; cursor: pointer; transition: all 0.15s; color: #666; }
+.pres-btn.yes { background: #e8f5e9; border-color: #a5d6a7; color: #1b5e20; font-weight: 500; }
+.pres-btn.no { background: #ffebee; border-color: #ef9a9a; color: #b71c1c; font-weight: 500; }
+.extra { display: none; }
+.extra.show { display: block; }
+.fit-label { font-size: 12px; color: #888; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.fit-val { font-weight: 500; color: #1a1a1a; }
+input[type=range] { width: 100%; accent-color: #1a56db; cursor: pointer; }
+.note-input { width: 100%; font-size: 13px; padding: 7px 10px; border: 0.5px solid #ddd; border-radius: 8px; background: #f9f9f6; color: #1a1a1a; font-family: inherit; resize: none; height: 52px; margin-top: 8px; }
+.save-btn { width: 100%; margin-top: 10px; padding: 10px; border-radius: 8px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; color: #fff; }
+.save-btn.yes-btn { background: #1a56db; }
+.save-btn.no-btn { background: #c62828; }
+.save-btn:hover { opacity: 0.88; }
+.saved-ok { display: none; font-size: 12px; color: #1b5e20; text-align: center; margin-top: 6px; font-weight: 500; }
+.saved-ok.show { display: block; }
+.status-pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.pill-y { background: #e8f5e9; color: #1b5e20; }
+.pill-n { background: #ffebee; color: #b71c1c; }
+.pill-open { background: #f5f5f0; color: #888; }
+.section-label { font-size: 12px; font-weight: 500; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin: 1.25rem 0 0.5rem; }
+.spinner { text-align: center; padding: 2rem; color: #888; font-size: 13px; }
+.error-msg { font-size: 13px; color: #c62828; background: #ffebee; border-radius: 8px; padding: 10px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <img class="logo" src="https://www.oldeveste.com/wp-content/uploads/2025/04/olde-veste-logo-favicon.png" alt="Olde Veste" onerror="this.style.display='none'" />
+    <div>
+      <div class="header-title">JO19-1 — Olde Veste</div>
+      <div class="header-sub">Aanwezigheid & fitness</div>
+    </div>
+  </div>
+
+  <div id="name-section" class="card">
+    <label>Voer je naam in om te beginnen</label>
+    <div class="name-row">
+      <input type="text" id="name-input" placeholder="Jouw naam..." onkeydown="if(event.key==='Enter')setName()" />
+      <button onclick="setName()">Doorgaan →</button>
+    </div>
+    <div id="name-error" class="error-msg" style="display:none;"></div>
+  </div>
+
+  <div id="player-view" style="display:none;">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div class="greeting" id="greeting"></div>
+        <div class="greeting-sub">Geef hieronder je beschikbaarheid aan</div>
+      </div>
+      <button onclick="changeName()" style="font-size:12px;color:#888;background:none;border:0.5px solid #ddd;border-radius:6px;padding:4px 10px;cursor:pointer;">Wijzigen</button>
+    </div>
+    <div class="section-label">Aankomende trainingen & wedstrijden</div>
+    <div id="events-container"><div class="spinner">Laden...</div></div>
+  </div>
+</div>
+
+<script>
+// ── Shared storage helpers (uses same API as Claude artifact storage) ──────
+const STORE_BASE = 'ov_jo19';
+
+async function storeGet(key) {
+  try {
+    const result = await window.storage.get(key, true);
+    return result ? JSON.parse(result.value) : null;
+  } catch(e) { return null; }
+}
+
+async function storeSet(key, value) {
+  try {
+    await window.storage.set(key, JSON.stringify(value), true);
+    return true;
+  } catch(e) { return false; }
+}
+
+// ── Events ──────────────────────────────────────────────────────────────────
+const EVENTS = [
+  {id:3,  title:'Oefenwedstrijd vs ACV Assen', date:'2026-04-26', time:'15:00', end:'17:00', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'wedstrijd'},
+  {id:5,  title:'Training JO19-1', date:'2026-04-27', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:6,  title:'Training JO19-1', date:'2026-04-29', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:7,  title:'Training JO19-1', date:'2026-05-04', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:8,  title:'Training JO19-1', date:'2026-05-06', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:9,  title:'Training JO19-1', date:'2026-05-11', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:10, title:'Training JO19-1', date:'2026-05-13', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:11, title:'Training JO19-1', date:'2026-05-18', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:12, title:'Training JO19-1', date:'2026-05-20', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:13, title:'Training JO19-1', date:'2026-05-25', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:14, title:'Training JO19-1', date:'2026-05-27', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:15, title:'Training JO19-1', date:'2026-06-01', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+  {id:16, title:'Training JO19-1', date:'2026-06-03', time:'20:00', end:'21:15', loc:'Parallelweg 11, 8332 JD Steenwijk', type:'training'},
+];
+
+// ── State ────────────────────────────────────────────────────────────────────
+let playerName = localStorage.getItem('ov_player_name') || '';
+let localData = {}; // cached responses for this player
+
+function storageKey(eventId) {
+  return STORE_BASE + ':ev' + eventId;
+}
+
+// ── Name ─────────────────────────────────────────────────────────────────────
+function setName() {
+  const val = document.getElementById('name-input').value.trim();
+  if(!val) { showError('Vul je naam in.'); return; }
+  playerName = val;
+  localStorage.setItem('ov_player_name', playerName);
+  document.getElementById('name-section').style.display = 'none';
+  document.getElementById('player-view').style.display = 'block';
+  document.getElementById('greeting').textContent = 'Hoi ' + playerName + '!';
+  renderEvents();
+}
+
+function changeName() {
+  document.getElementById('name-section').style.display = 'block';
+  document.getElementById('player-view').style.display = 'none';
+  document.getElementById('name-input').value = playerName;
+}
+
+function showError(msg) {
+  const el = document.getElementById('name-error');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+// ── Render events ─────────────────────────────────────────────────────────────
+async function renderEvents() {
+  const today = new Date().toISOString().split('T')[0];
+  const upcoming = EVENTS.filter(e => e.date >= today);
+  const container = document.getElementById('events-container');
+  container.innerHTML = '<div class="spinner">Reacties laden...</div>';
+
+  // Load all event data from shared storage
+  const allData = {};
+  for(const ev of upcoming) {
+    const data = await storeGet(storageKey(ev.id));
+    allData[ev.id] = data || {};
+  }
+
+  container.innerHTML = upcoming.map(ev => {
+    const d = new Date(ev.date + 'T12:00:00');
+    const day = d.getDate();
+    const mon = d.toLocaleString('nl-NL', {month:'short'});
+    const weekday = d.toLocaleString('nl-NL', {weekday:'short'});
+    const evData = allData[ev.id];
+    const myResp = evData[playerName.toLowerCase()] || {};
+    const isYes = myResp.status === 'aanwezig';
+    const isNo = myResp.status === 'afwezig';
+    const fitness = myResp.fitness !== undefined ? myResp.fitness : 100;
+    const note = myResp.note || '';
+
+    const pillHtml = myResp.status
+      ? `<span class="status-pill ${isYes ? 'pill-y' : 'pill-n'}">${isYes ? '✓ Aanwezig' : '✗ Afwezig'}</span>`
+      : `<span class="status-pill pill-open">Nog open</span>`;
+
+    return `<div class="card" id="ev-${ev.id}">
+      <div class="event-header">
+        <div class="date-box">
+          <div class="date-num">${day}</div>
+          <div class="date-mon">${mon}</div>
+          <div class="date-day">${weekday}</div>
+        </div>
+        <div class="ev-info">
+          <div class="ev-title">${ev.title}${ev.type==='wedstrijd'?' ⚽':''}</div>
+          <div class="ev-time">${ev.time} – ${ev.end}</div>
+          <div class="ev-loc">📍 ${ev.loc}</div>
+        </div>
+        ${pillHtml}
+      </div>
+
+      <div class="pres-btns">
+        <button class="pres-btn ${isYes?'yes':''}" onclick="setStatus(${ev.id}, 'aanwezig')">✓ Aanwezig</button>
+        <button class="pres-btn ${isNo?'no':''}" onclick="setStatus(${ev.id}, 'afwezig')">✗ Afwezig</button>
+      </div>
+
+      <div class="extra ${isYes?'show':''}" id="yes-extra-${ev.id}">
+        <div class="fit-label"><span>Hoe fit ben je?</span><span class="fit-val" id="fitval-${ev.id}">${fitness}%</span></div>
+        <input type="range" min="0" max="100" step="5" value="${fitness}" oninput="document.getElementById('fitval-${ev.id}').textContent=this.value+'%'" />
+        <textarea class="note-input" id="note-yes-${ev.id}" placeholder="Opmerking (bijv. lichte blessure...)">${note}</textarea>
+        <button class="save-btn yes-btn" onclick="saveResp(${ev.id},'aanwezig')">Opslaan</button>
+        <div class="saved-ok" id="ok-yes-${ev.id}">✓ Opgeslagen!</div>
+      </div>
+
+      <div class="extra ${isNo?'show':''}" id="no-extra-${ev.id}">
+        <textarea class="note-input" id="note-no-${ev.id}" placeholder="Reden van afwezigheid (optioneel)...">${isNo?note:''}</textarea>
+        <button class="save-btn no-btn" onclick="saveResp(${ev.id},'afwezig')">Opslaan</button>
+        <div class="saved-ok" id="ok-no-${ev.id}">✓ Opgeslagen!</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Set status (toggle buttons, show correct panel) ───────────────────────────
+function setStatus(eventId, status) {
+  const yesBtn = document.querySelector(`#ev-${eventId} .pres-btn:first-child`);
+  const noBtn  = document.querySelector(`#ev-${eventId} .pres-btn:last-child`);
+  const yesEx  = document.getElementById('yes-extra-' + eventId);
+  const noEx   = document.getElementById('no-extra-' + eventId);
+
+  if(status === 'aanwezig') {
+    yesBtn.classList.add('yes'); yesBtn.classList.remove('no');
+    noBtn.classList.remove('no'); noBtn.classList.remove('yes');
+    yesEx.classList.add('show'); noEx.classList.remove('show');
+  } else {
+    noBtn.classList.add('no'); noBtn.classList.remove('yes');
+    yesBtn.classList.remove('yes');
+    noEx.classList.add('show'); yesEx.classList.remove('show');
+  }
+}
+
+// ── Save to shared storage ────────────────────────────────────────────────────
+async function saveResp(eventId, status) {
+  const key = storageKey(eventId);
+  let evData = await storeGet(key) || {};
+
+  const playerKey = playerName.toLowerCase();
+  evData[playerKey] = { status, player: playerName, eventId, savedAt: new Date().toISOString() };
+
+  if(status === 'aanwezig') {
+    const slider = document.querySelector(`#yes-extra-${eventId} input[type=range]`);
+    const noteEl = document.getElementById('note-yes-' + eventId);
+    evData[playerKey].fitness = slider ? parseInt(slider.value) : 100;
+    evData[playerKey].note = noteEl ? noteEl.value.trim() : '';
+    const ok = document.getElementById('ok-yes-' + eventId);
+    if(ok) { ok.classList.add('show'); setTimeout(()=>ok.classList.remove('show'), 2500); }
+  } else {
+    const noteEl = document.getElementById('note-no-' + eventId);
+    evData[playerKey].note = noteEl ? noteEl.value.trim() : '';
+    const ok = document.getElementById('ok-no-' + eventId);
+    if(ok) { ok.classList.add('show'); setTimeout(()=>ok.classList.remove('show'), 2500); }
+  }
+
+  const saved = await storeSet(key, evData);
+  if(!saved) {
+    alert('Opslaan mislukt. Controleer je internetverbinding en probeer opnieuw.');
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+if(playerName) {
+  document.getElementById('name-section').style.display = 'none';
+  document.getElementById('player-view').style.display = 'block';
+  document.getElementById('greeting').textContent = 'Hoi ' + playerName + '!';
+  renderEvents();
+}
+</script>
+</body>
+</html>

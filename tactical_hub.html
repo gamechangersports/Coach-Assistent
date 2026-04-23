@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tactical Hub — JO19-1 Coach</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap');
+:root {
+  --grad1: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  --grad2: linear-gradient(135deg,#1a56db,#0ea5e9);
+  --grad3: linear-gradient(135deg,#f97316,#ef4444);
+  --accent:#38bdf8; --accent2:#f97316;
+  --dark:#0f172a; --card:#131c2e; --border:rgba(56,189,248,0.15);
+  --text:#e2e8f0; --muted:#64748b; --green:#22c55e; --red:#ef4444; --yellow:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;}
+.app{max-width:860px;margin:0 auto;}
+.header{background:var(--grad1);padding:1rem 1.25rem;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;}
+.header::after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;background:rgba(56,189,248,0.07);border-radius:50%;}
+.htitle{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.04em;}
+.hsub{font-size:12px;color:rgba(255,255,255,0.5);}
+.tabs{display:flex;gap:4px;padding:0.6rem 1rem;background:#0d1826;border-bottom:1px solid var(--border);overflow-x:auto;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{font-size:12px;font-weight:600;padding:6px 14px;border:1px solid rgba(255,255,255,0.08);border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s;}
+.tab.active{background:var(--grad2);color:#fff;border-color:transparent;box-shadow:0 0 12px rgba(14,165,233,0.35);}
+.tab:hover:not(.active){background:rgba(56,189,248,0.08);color:var(--accent);}
+.content{padding:1.25rem;}
+.section{display:none;}.section.active{display:block;}
+.stitle{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:12px;}
+.principle-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:10px;cursor:pointer;transition:all 0.15s;}
+.principle-card:hover,.principle-card.open{border-color:rgba(56,189,248,0.4);box-shadow:0 0 16px rgba(56,189,248,0.1);}
+.p-header{display:flex;align-items:center;gap:12px;}
+.p-num{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--accent);min-width:36px;}
+.p-title{font-size:15px;font-weight:600;color:var(--text);}
+.p-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.p-body{display:none;margin-top:12px;border-top:1px solid rgba(255,255,255,0.06);padding-top:12px;}
+.p-body.show{display:block;}
+.p-quote{font-style:italic;font-size:13px;color:var(--accent);margin-bottom:10px;padding-left:10px;border-left:2px solid var(--accent);}
+.p-key{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin:10px 0 6px;}
+.practice-item{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.practice-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.practice-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;margin-right:4px;margin-top:4px;}
+.tag-rondo{background:rgba(56,189,248,0.15);color:var(--accent);}
+.tag-ssr{background:rgba(34,197,94,0.15);color:#4ade80;}
+.tag-phase{background:rgba(249,115,22,0.15);color:#fb923c;}
+.tag-cond{background:rgba(168,85,247,0.15);color:#c084fc;}
+/* Season plan */
+.week-row{display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);align-items:center;}
+.week-row:last-child{border-bottom:none;}
+.week-num{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--accent);}
+.week-date{font-size:11px;color:var(--muted);}
+.week-focus{font-size:13px;font-weight:600;color:var(--text);}
+.week-practice{font-size:12px;color:var(--muted);}
+/* Feedback */
+.player-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.player-row:last-child{border-bottom:none;}
+.player-name{font-size:14px;color:var(--text);}
+.fb-btn{font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--accent);cursor:pointer;font-family:inherit;}
+.fb-btn:hover{background:rgba(56,189,248,0.1);}
+/* Feedback modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:#0d1826;border:1px solid var(--border);border-radius:14px;padding:1.5rem;width:90%;max-width:500px;max-height:85vh;overflow-y:auto;}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:1rem;}
+.form-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;display:block;margin-bottom:4px;margin-top:12px;}
+.form-input{width:100%;font-size:13px;padding:8px 10px;border:1px solid rgba(255,255,255,0.1);border-radius:8px;background:rgba(255,255,255,0.05);color:var(--text);font-family:inherit;}
+.form-input option{background:#1e293b;}
+.form-textarea{width:100%;font-size:13px;padding:8px 10px;border:1px solid rgba(255,255,255,0.1);border-radius:8px;background:rgba(255,255,255,0.05);color:var(--text);font-family:inherit;resize:none;height:80px;}
+.rating-group{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.rating-opt{font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:all 0.15s;}
+.rating-opt.sel{font-weight:600;}
+.rating-opt.sel-str{background:rgba(56,189,248,0.2);border-color:var(--accent);color:var(--accent);}
+.rating-opt.sel-dev{background:rgba(249,115,22,0.2);border-color:#fb923c;color:#fb923c;}
+.rating-opt.sel-wk{background:rgba(239,68,68,0.2);border-color:#fca5a5;color:#fca5a5;}
+.save-btn{width:100%;margin-top:16px;padding:10px;border-radius:8px;border:none;background:var(--grad2);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+/* Feedback list */
+.fb-entry{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.fb-player{font-size:13px;font-weight:600;color:var(--text);}
+.fb-meta{font-size:11px;color:var(--muted);margin:2px 0 6px;}
+.fb-text{font-size:13px;color:var(--text);line-height:1.5;}
+.strength-badge{background:rgba(56,189,248,0.15);color:var(--accent);font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+.develop-badge{background:rgba(249,115,22,0.15);color:#fb923c;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+.weak-badge{background:rgba(239,68,68,0.15);color:#fca5a5;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+/* Filter bar */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.filter-btn{font-size:11px;font-weight:600;padding:4px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:20px;background:transparent;color:var(--muted);cursor:pointer;text-transform:uppercase;letter-spacing:0.03em;}
+.filter-btn.active{background:rgba(56,189,248,0.15);border-color:var(--accent);color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div style="width:42px;height:42px;border-radius:50%;background:var(--grad3);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;">PP</div>
+    <div>
+      <div class="htitle">Tactical Hub — Positional Play</div>
+      <div class="hsub">10 Principes · 40 Oefeningen · JO19-1 Seizoensplan</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('principes',this)">Principes</button>
+    <button class="tab" onclick="showTab('seizoenplan',this)">Seizoenplan</button>
+    <button class="tab" onclick="showTab('oefeningen',this)">Oefeningen</button>
+    <button class="tab" onclick="showTab('feedback',this)">Speler Feedback</button>
+  </div>
+
+  <div class="content">
+
+    <!-- PRINCIPES -->
+    <div id="sec-principes" class="section active">
+      <div class="stitle">10 Principes van Positional Play</div>
+      <div id="principles-list"></div>
+    </div>
+
+    <!-- SEIZOENPLAN -->
+    <div id="sec-seizoenplan" class="section">
+      <div class="stitle">Seizoenplan JO19-1 — Resterende Weken</div>
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;">Gebaseerd op de 10 principes van Positional Play. Elke week heeft een hoofdthema + twee aanbevolen oefeningen uit de PDF. Pas aan naar jouw groep.</div>
+      </div>
+      <div id="season-plan-list"></div>
+    </div>
+
+    <!-- OEFENINGEN BIBLIOTHEEK -->
+    <div id="sec-oefeningen" class="section">
+      <div class="stitle">Oefeningen Bibliotheek</div>
+      <div class="filter-bar" id="practice-filters"></div>
+      <div id="practice-list"></div>
+    </div>
+
+    <!-- SPELER FEEDBACK -->
+    <div id="sec-feedback" class="section">
+      <div class="stitle">Speler Feedback</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <button class="fb-btn" onclick="openFeedbackModal(null)" style="background:var(--grad2);border-color:transparent;color:#fff;padding:7px 16px;">+ Nieuwe feedback</button>
+        <button class="fb-btn" onclick="showAllFeedback()">Toon alles</button>
+      </div>
+      <div class="card" style="padding:0.75rem 1.25rem;margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Spelers</div>
+        <div id="players-list"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Recente feedback</div>
+      <div id="feedback-list"><div style="font-size:14px;color:var(--muted);">Nog geen feedback opgeslagen.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal-overlay" id="fb-modal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <div class="modal-title" id="modal-player-title">Feedback</div>
+      <button onclick="closeFeedbackModal()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <label class="form-label">Speler</label>
+    <select class="form-input" id="fb-player-sel"></select>
+    <label class="form-label">Principe / focus</label>
+    <select class="form-input" id="fb-principle-sel">
+      <option value="">— Algemeen —</option>
+      <option value="1">1. Spelen vanuit de rug</option>
+      <option value="2">2. Balbezit controleren</option>
+      <option value="3">3. Positiespel</option>
+      <option value="4">4. Beweging</option>
+      <option value="5">5. Verticaliteit</option>
+      <option value="6">6. Compactheid</option>
+      <option value="7">7. Counter-pressing</option>
+      <option value="8">8. Combinatiespel</option>
+      <option value="9">9. Overload to isolate</option>
+      <option value="10">10. Halfruimtes benutten</option>
+    </select>
+    <label class="form-label">Sterke punten</label>
+    <div class="rating-group" id="strengths-group">
+      <button class="rating-opt" onclick="toggleTag(this,'strength')">Eerste aanname</button>
+      <button class="rating-opt" onclick="toggleTag(this,'strength')">Positiespel</button>
+      <button class="rating-opt" onclick="toggleTag(this,'strength')">Pressing</button>
+      <button class="rating-opt" onclick="toggleTag(this,'strength')">Combinaties</button>
+      <button class="rating-opt" onclick="toggleTag(this,'strength')">Inzet</button>
+      <button class="rating-opt" onclick="toggleTag(this,'strength')">Verticaliteit</button>
+      <button class="rating-opt" onclick="toggleTag(this,'strength')">Communicatie</button>
+      <button class="rating-opt" onclick="toggleTag(this,'strength')">Afwerking</button>
+    </div>
+    <label class="form-label">Ontwikelpunten</label>
+    <div class="rating-group" id="develop-group">
+      <button class="rating-opt" onclick="toggleTag(this,'develop')">Eerste aanname</button>
+      <button class="rating-opt" onclick="toggleTag(this,'develop')">Positiespel</button>
+      <button class="rating-opt" onclick="toggleTag(this,'develop')">Pressing</button>
+      <button class="rating-opt" onclick="toggleTag(this,'develop')">Combinaties</button>
+      <button class="rating-opt" onclick="toggleTag(this,'develop')">Besluitvorming</button>
+      <button class="rating-opt" onclick="toggleTag(this,'develop')">Verticaliteit</button>
+      <button class="rating-opt" onclick="toggleTag(this,'develop')">Houding</button>
+      <button class="rating-opt" onclick="toggleTag(this,'develop')">Communicatie</button>
+    </div>
+    <label class="form-label">Feedback notities</label>
+    <textarea class="form-textarea" id="fb-notes" placeholder="Specifieke observaties, situaties, coaching punten..."></textarea>
+    <label class="form-label">Algehele beoordeling training/wedstrijd</label>
+    <div class="rating-group">
+      <button class="rating-opt" id="rate-bad" onclick="setRating('bad')">😕 Matig</button>
+      <button class="rating-opt" id="rate-ok" onclick="setRating('ok')">😐 Voldoende</button>
+      <button class="rating-opt" id="rate-good" onclick="setRating('good')">👍 Goed</button>
+      <button class="rating-opt" id="rate-great" onclick="setRating('great')">⭐ Uitstekend</button>
+    </div>
+    <button class="save-btn" onclick="saveFeedback()">Opslaan</button>
+  </div>
+</div>
+
+<script>
+const PLAYERS = ["Boyd Harms","Joris Winter","Kjeld Vochteloo","Luuk Drijfhout","Salvatore Scamacca","Thomas Grevelink","Levi ten Lande","Ruben Bakker","Mikael Tedros Isak","Jelmer van de Leest","Lars Krommenhoek","Cas Donker","Tygo Meijer","Stijn Bergsma","Wietse Suiker","Jorgen Martina","Jermain Schulting","Aaron Postma","Nick Haveman"];
+
+const PRINCIPLES = [
+  {num:1, title:'Spelen vanuit de rug', en:'Playing out from the back', quote:'"Positional Play consists of generating superiorities out of the defensive line against those who are pressing you." – Lillo', keys:['Numerieke meerderheid creëren in opbouw','Keeper als extra speler gebruiken','La Salida Lavolpiana structuur','Voetballers comfortabel maken onder druk'], practices:['7v4 Build-up Rondo','8+GKv8 Conditioned Game','7+GK vs 6+GK+2 Tactical Game','9+GKv9+GK+1 Conditioned Game'], tags:['rondo','conditioned']},
+  {num:2, title:'Balbezit controleren', en:'Control possession', quote:'"Possession creates space, but understanding space creates purpose." – Cruyff', keys:['Elke actie heeft een doel','Bal bewegen om tegenstander te bewegen','La Pausa — verleiden en exploiteren','15-pass regel van Guardiola','7 buiten, 3 binnen structuur'], practices:['8v2 Rondo (Guardiola)','4v4+3 Positional Rondo','7v7+3 Possession Game (FC Barcelona)','8v8+3 Positional Game (Chelsea)'], tags:['rondo','positional']},
+  {num:3, title:'Positiespel', en:'Positioning', quote:'"Je kunt geen dominant voetbal spelen met 4-4-2. Driehoeken verdwijnen." – Cruyff', keys:['Driehoeksvormen altijd behouden','Max 2 spelers in verticale lijn','Max 3 spelers in horizontale lijn','Spelen tussen de linies','Inverteerde backs vs overlappende backs'], practices:['7v4 Positional Rondo + Attacking Transitions','5v5+2 Possession Game','8v6+GK Tactical Situation','8v8+GK Conditioned Game'], tags:['rondo','tactical','conditioned']},
+  {num:4, title:'Beweging', en:'Movement', quote:'"Third man is impossible to defend." – Guardiola', keys:['"Third man" concept — ongemarkeerde speler in 3v2','Free man — ruimte en tijd om verder op te bouwen','Rotaties — als je een zone verlaat vult iemand die op','Constant scannen en bewegen tov ball en teamgenoten'], practices:['3v3+4 Rotations Rondo','10v5 Three Teams Possession Game','3v2 Rondo','9v9+1 Small Sided Game'], tags:['rondo','ssr']},
+  {num:5, title:'Verticaliteit', en:'Verticality', quote:'"No tiki-taka. Als je de bal terugwint speel je direct naar de spits." – Torrent', keys:['Altijd zoeken naar verticale optie eerst','Diagonale passes elimineren verticale + horizontale linies','Aanvalstransities snel uitbuiten','Tegenstander laten draaien richting eigen doel'], practices:['4v4+4 Vertical Rondo','8v8 Vertical Small Sided Game','11v9 Vertical Positional Game','6v6+GK+1 Vertical SSG'], tags:['rondo','ssr','positional']},
+  {num:6, title:'Compactheid', en:'Compactness', quote:'"It is not about your defensive skills, it is about how much space you are defending." – Cruyff', keys:['Optimale afstand tot teamgenoten bewaren','Verdedigen in zones — niet man-op-man','4-5-1 blok dat 4-4-2 wordt bij lange periodes verdedigen','Bal als trigger voor pressing'], practices:['5v4 Positional Compactness Game','Horizontal Compactness Game','9v8+GK Phase of Play','11v11 Compact Shape Game'], tags:['phase','tactical','ssr']},
+  {num:7, title:'Counter-pressing', en:'Counter-pressing', quote:'"Weet je hoe Barcelona zo snel de bal terugwint? Ze hoeven nooit meer dan 10 meter terug." – Cruyff', keys:['Direct druk zetten bij balverlies','6-seconden regel (Barcelona)','Passing lanes blokkeren ipv direct duelleren','Verticale compactheid nodig voor effectief counter-pressing'], practices:['4v2 to 6v4 Double Rondo','6v4+2 Two Zones Possession Game','7v4 Rondo with Transitions (FC Barcelona)','9v9 Conditioned Game'], tags:['rondo','conditioned','transitions']},
+  {num:8, title:'Combinatiespel', en:'Combination play', quote:'"Third man is the future of football." – Bielsa', keys:['"Up, back, through" combinatie','False 9 — zakken tussen linies om superiority te creëren','Driehoek: vleugelspeler + centrale middenvelder + back','Patronen automatiseren = sneller spel'], practices:['3+3v3 Rondo (Guardiola)','6v4 Positional Rondo','7v7+1 Small Sided Game','8v8+GK Phase of Play Game'], tags:['rondo','phase','ssr']},
+  {num:9, title:'Overload to Isolate', en:'Overload to isolate', quote:'"Move the opponent, not the ball. You have the ball on one side, to finish on the other." – Guardiola', keys:['Kwantitatieve superioriteit aan één kant','Kwaliteitsvoordeel benutten aan andere kant (1v1)','Altijd 1 speler op touchline onderbelaste kant','Diagonale lay-off pass naar vrijstaande man'], practices:['5v3 Two Grids Rondo','5v3 into 3v2 Conditioned Game','Overload to Isolate 2 Grids Game','10v10+GK Conditioned Game'], tags:['rondo','conditioned','tactical']},
+  {num:10, title:'Halfruimtes benutten', en:'Exploit half-spaces', quote:'"I look for the opponent\'s point of weakness, and I try to put skilled players in those positions." – Guardiola', keys:['Halfruimte = ruimte tussen CB en FB','Interiores — spelers tussen de linies','2-3-5 aanvalsformatie — 5 verticale kanalen bezetten','Diagonale pass vanuit halfruimte > lange bal'], practices:['4v4 Small Sided Game (penetration line)','6v6 Small Sided Game (wide channels)','6v4+GK Tactical Situation','8v8+GK Conditioned Game (half-space goals)'], tags:['ssr','tactical','phase']}
+];
+
+const SEASON_PLAN = [
+  {week:1, dates:'28 apr – 3 mei', focus:'1. Spelen vanuit de rug', practices:'7v4 Build-up Rondo + 8+GKv8', note:'Keeper als extra man, La Salida Lavolpiana introduceren'},
+  {week:2, dates:'5 – 10 mei', focus:'2. Balbezit controleren', practices:'8v2 Rondo + 7v7+3 Possession', note:'La Pausa oefenen, 15-pass regel, bewust bewegen'},
+  {week:3, dates:'12 – 17 mei', focus:'3. Positiespel', practices:'7v4 Positional Rondo + 8v6+GK', note:'Driehoeken, max 2 in vertikale lijn, spelen tussen de linies'},
+  {week:4, dates:'19 – 24 mei', focus:'4. Beweging + Third man', practices:'3v2 Rondo + 9v9+1 SSG', note:'Third man concept, rotaties, free man vinden'},
+  {week:5, dates:'26 – 31 mei', focus:'5. Verticaliteit', practices:'4v4+4 Vertical Rondo + 8v8 Vertical SSG', note:'Direct forward spelen, tegenstander doen draaien'},
+  {week:6, dates:'2 – 7 jun', focus:'8. Combinatiespel', practices:'3+3v3 Rondo + 8v8+GK Phase', note:'Up-back-through, False 9 concept, combinatiepatronen'},
+  {week:7, dates:'9 – 14 jun', focus:'9. Overload to Isolate', practices:'5v3 Rondo + 10v10+GK', note:'Overloaden links, afmaken rechts — qualitative superiority'},
+  {week:8, dates:'16 – 21 jun', focus:'6+7. Compactheid + Counter-pressing', practices:'5v4 Compactness + 7v4 Transitions (Barça)', note:'Defensieve organisatie + directe reactie op balverlies'},
+  {week:9, dates:'23 – 28 jun', focus:'10. Halfruimtes', practices:'6v4+GK Tactical + 8v8+GK Half-spaces', note:'Interiores, 2-3-5 formatie, halfruimte aanvallen'},
+  {week:10, dates:'Eindfase', focus:'Herhaling + Vrij spel', practices:'Naar keuze coach', note:'Consolideren, fouten herhalen, plezier voorop'}
+];
+
+const PRACTICES_LIB = [
+  {principle:1,title:'7v4 Build-up Rondo',type:'rondo',players:'11',area:'20x15m',desc:'Blauw speelt van keeper naar spits 9. Punt als bal aankomt zonder dat zwart raakt. Max 2 touches. Zwart scoort in minigoals.'},
+  {principle:1,title:'8+GKv8 Conditioned Game',type:'conditioned',players:'17+GK',area:'Groot veld',desc:'Start vanuit keeper. Zwart drukt hoog. Na balverovering 8 seconden om te scoren. Progressie naar 2 touches max.'},
+  {principle:1,title:'7+GK vs 6+GK+2 Tactical Game',type:'tactical',players:'16',area:'55x40m',desc:'4+GK+2 vs 4 in verdedigende helft. Groene spelers zijn neutrale backs in Zone B. Na 3 passes door naar Zone A.'},
+  {principle:1,title:'9+GKv9+GK+1 Conditioned Game',type:'conditioned',players:'20',area:'55x40m',desc:'Groen 10 speelt mee met balbezitter. 6+GK+1 vs 5 in eigen helft. 3v4 in aanvallende helft.'},
+  {principle:2,title:'8v2 Rondo (Guardiola)',type:'rondo',players:'10',area:'10x10m',desc:'1 touch max. Na balverovering wisselt verliezer met verdediger. Na 30 passes blijft verdediger extra ronde.'},
+  {principle:2,title:'4v4+3 Positional Rondo (Guardiola)',type:'rondo',players:'11',area:'20x15m',desc:'Groene neutrale spelers met balbezitter. Na balverovering transition naar buiten. Spelers op hun echte positie.'},
+  {principle:2,title:'7v7+3 Possession Game (FC Barcelona)',type:'positional',players:'17',area:'30x35m',desc:'3 neutrale middenvelders. Punt na 15 passes op rij. Bij verlies direct counter-pressing.'},
+  {principle:2,title:'8v8+3 Positional Game (Chelsea)',type:'positional',players:'19',area:'40x30m',desc:'3 neutrale middenvelders. Scoren in minigoals. Start onbeperkt touches, progressie naar 2 max.'},
+  {principle:3,title:'7v4 Positional Rondo + Transitions',type:'rondo',players:'11',area:'20x20m',desc:'Backs en vleugelspelers mogen niet passen in dezelfde verticale lijn. Zwart scoort in hoekminidoelen.'},
+  {principle:3,title:'5v5+2 Possession Game',type:'positional',players:'12',area:'25x30m',desc:'Geen pass op speler in zelfde verticale lijn. Forceert diagonale hoeken. Punt na 15 passes.'},
+  {principle:3,title:'8v6+GK Tactical Situation',type:'tactical',players:'15',area:'Groot veld',desc:'Aanval in 3-5 formatie. Max 2 aanvallers in zelfde verticale lijn. Start vanuit back met bal.'},
+  {principle:3,title:'8v8+GK Conditioned Game',type:'conditioned',players:'17',area:'Groot veld',desc:'3-5 formatie vs 4-4 low block. Buitenspelregel van toepassing. Zwart na balverovering 8 seconden.'},
+  {principle:4,title:'3v3+4 Rotations Rondo',type:'rondo',players:'10',area:'20x15m',desc:'2 middenveldertrossen van 3. Balbezitters mogen niet in hetzelfde grid blijven — verplicht roteren.'},
+  {principle:4,title:'10v5 Three Teams Possession Game',type:'positional',players:'15',area:'25x15m',desc:'Twee teams houden bal tegen derde. Pas naar buiten = positiswitch. Binnenspelers mogen alleen eigen teamgenoten buiten aanspelen.'},
+  {principle:4,title:'3v2 Rondo',type:'rondo',players:'5',area:'15x15m',desc:'Basisoefening voor third man. Constante beweging om opties te creëren. 2 touches max progressie.'},
+  {principle:4,title:'9v9+1 Small Sided Game',type:'ssr',players:'19',area:'60x40m',desc:'Progressie naar volgende zone alleen via "third man" run. Neutraal groen speelt mee. Max 3 touches.'},
+  {principle:5,title:'4v4+4 Vertical Rondo',type:'rondo',players:'12',area:'30x10m',desc:'Smal veld dwingt verticale opties. Punt na 15 passes. Neutrale spelers 1 touch.'},
+  {principle:5,title:'8v8 Vertical Small Sided Game',type:'ssr',players:'16',area:'50x20m',desc:'Snel en verticaal spelen. Geen terugspeelballen. Goals na een-twee tellen dubbel.'},
+  {principle:5,title:'11v9 Vertical Positional Game',type:'positional',players:'21',area:'55x20m',desc:'Keeper start. 5v2 grids. Na 3 passes door naar volgend grid. Spits moet bal geraakt hebben voor afwerking.'},
+  {principle:5,title:'6v6+GK+1 Vertical SSG',type:'ssr',players:'14',area:'55x25m',desc:'Blauw start in Zone A. Zwart na balverovering 10 seconden om te scoren — forceert verticaal counter.'},
+  {principle:6,title:'5v4 Positional Compactness',type:'tactical',players:'9',area:'30x30m',desc:'Aanval in 2-3 formatie vs 2-2 blok. Doel verdediger: compact blijven in numerieke minderheid. Na verovering 6 seconden.'},
+  {principle:6,title:'Horizontal Compactness Game',type:'tactical',players:'variabel',area:'40x30m',desc:'Bezitter speelt door linies. Verdediger scoort door onderschepping. Verdedigers moeten horizontaal compact als eenheid bewegen.'},
+  {principle:6,title:'9v8+GK Phase of Play',type:'phase',players:'18',area:'Groot veld',desc:'4-4 low block vs 9 aanvallers. Smal, zonaal verdedigen. Breed laten, smal houden centraal. Na verovering 10 seconden.'},
+  {principle:6,title:'11v11 Compact Shape Game',type:'ssr',players:'22',area:'Groot veld',desc:'Verdedigen in hoog, middel en laag blok. Blauw in 4 aangrenzende grids. Na verovering 15 seconden.'},
+  {principle:7,title:'4v2 to 6v4 Double Rondo',type:'rondo',players:'10',area:'20x20m',desc:'Start 4v2. Na verovering zwart wordt 6v4. Blauw counter-pressed. Na verovering scoren in buitenminidoelen.'},
+  {principle:7,title:'6v4+2 Two Zones Possession Game',type:'positional',players:'12',area:'40x20m',desc:'6v4 possession in eigen helft. Na verovering spelen naar andere helft — tegenstander counter-pressed.'},
+  {principle:7,title:'7v4 Rondo with Transitions (FC Barcelona)',type:'rondo',players:'11',area:'40x20m',desc:'Zwart houdt bal. Na verovering blauw naar finishing zones. Zwart counter-pressed direct. 2 touches max.'},
+  {principle:7,title:'9v9 Conditioned Game',type:'conditioned',players:'18',area:'20x30m',desc:'3v2 superioriteit per grid. Na verovering zwart speelt naar finishing zone. Counter-press voorkomt dit.'},
+  {principle:8,title:'3+3v3 Rondo (Guardiola)',type:'rondo',players:'9',area:'15x15m',desc:'Punt alleen via "up-back-through" combinatie. Pas alleen naar andere team. 2 touches max.'},
+  {principle:8,title:'6v4 Positional Rondo',type:'rondo',players:'10',area:'25x15m',desc:'Progressie alleen via up-back-through. Achterspeler dropt in middengrid voor terugkoppeling. 2 touches.'},
+  {principle:8,title:'7v7+1 Small Sided Game',type:'ssr',players:'15',area:'50x30m',desc:'Progressie via middengrid neutraal speler. Na through-pass open spel. Aanvaller speelt mee na terugpass.'},
+  {principle:8,title:'8v8+GK Phase of Play',type:'phase',players:'17',area:'50x30m',desc:'Aanval 2-3-5 vs 4-4 low block. Penetratie alleen via up-back-through. Penetratielijn = buitenspellijn.'},
+  {principle:9,title:'5v3 Two Grids Rondo',type:'rondo',players:'8',area:'20x15m',desc:'Na 5 passes wisselen naar ander grid. Verdediger moet buiten blijven tot 5 passes. Overschakelen naar onderbelaste kant.'},
+  {principle:9,title:'5v3 into 3v2 Conditioned Game',type:'conditioned',players:'8',area:'40x25m',desc:'Na 5 passes door naar finishing zone. 3v2 overload. 5 seconden om te scoren.'},
+  {principle:9,title:'Overload to Isolate 2 Grids Game',type:'tactical',players:'12',area:'groot',desc:'Na 5 passes bal naar vleugelspeler in isolatiezone. Lay-off naar opkomende back. 2v1 situatie 5 seconden.'},
+  {principle:9,title:'10v10+GK Conditioned Game',type:'conditioned',players:'21',area:'Groot veld',desc:'Progressie alleen via brede kanalen. Na doorbraak geen restricties. Zwart 12 seconden na verovering.'},
+  {principle:10,title:'4v4 SSG (penetration line)',type:'ssr',players:'8',area:'40x30m',desc:'Doel alleen na dribbel/pas door penetratielijn. Bij verovering counter zonder regel, maar 6 seconden.'},
+  {principle:10,title:'6v6 SSG (wide channels)',type:'ssr',players:'12',area:'40x40m',desc:'Goal vanuit breed kanaal telt dubbel. Stimuleert overloaden aan één kant, afmaken aan andere kant.'},
+  {principle:10,title:'6v4+GK Tactical Situation',type:'tactical',players:'11',area:'Groot veld',desc:'Zone 1: opbouw vs mannequins. Zone 2: breed met 2 vleugelspelers. Zone 3: afwerken. Goal vanuit halfruimte telt dubbel.'},
+  {principle:10,title:'8v8+GK Conditioned Game (half-spaces)',type:'conditioned',players:'17',area:'Groot veld',desc:'Goals vanuit halfruimte of via one-touch shot na pas uit halfruimte tellen dubbel. 4-4 low block.'}
+];
+
+let feedbackData = JSON.parse(localStorage.getItem('tactical_feedback') || '[]');
+let currentRating = '';
+
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  btn.classList.add('active');
+  if(id === 'feedback') renderFeedbackSection();
+  if(id === 'oefeningen') renderPractices('all');
+}
+
+// PRINCIPLES
+function renderPrinciples() {
+  const el = document.getElementById('principles-list');
+  el.innerHTML = PRINCIPLES.map(p => `
+    <div class="principle-card" onclick="togglePrinciple(${p.num})">
+      <div class="p-header">
+        <div class="p-num">${p.num}</div>
+        <div>
+          <div class="p-title">${p.title}</div>
+          <div class="p-sub">${p.en}</div>
+        </div>
+        <div style="margin-left:auto;font-size:18px;color:var(--muted);" id="arrow-${p.num}">›</div>
+      </div>
+      <div class="p-body" id="pbody-${p.num}">
+        <div class="p-quote">${p.quote}</div>
+        <div class="p-key">Kernpunten</div>
+        ${p.keys.map(k=>`<div style="font-size:13px;color:var(--text);padding:3px 0;display:flex;gap:6px;"><span style="color:var(--accent);flex-shrink:0;">›</span>${k}</div>`).join('')}
+        <div class="p-key">Aanbevolen oefeningen</div>
+        ${p.practices.map(pr=>`<div style="font-size:13px;color:var(--muted);padding:2px 0;">⚽ ${pr}</div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function togglePrinciple(num) {
+  const body = document.getElementById('pbody-' + num);
+  const arrow = document.getElementById('arrow-' + num);
+  const isOpen = body.classList.contains('show');
+  document.querySelectorAll('.p-body').forEach(b => b.classList.remove('show'));
+  document.querySelectorAll('[id^=arrow-]').forEach(a => a.textContent = '›');
+  if(!isOpen) { body.classList.add('show'); arrow.textContent = '⌄'; }
+}
+
+// SEASON PLAN
+function renderSeasonPlan() {
+  const el = document.getElementById('season-plan-list');
+  el.innerHTML = `<div class="card" style="padding:0;">
+    <div style="display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;padding:8px 12px;background:rgba(56,189,248,0.06);border-radius:12px 12px 0 0;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">
+      <span>Week</span><span>Focus</span><span>Oefeningen</span>
+    </div>
+    ${SEASON_PLAN.map(w => `
+      <div class="week-row" style="padding:10px 12px;">
+        <div>
+          <div class="week-num">${w.week}</div>
+          <div class="week-date">${w.dates}</div>
+        </div>
+        <div>
+          <div class="week-focus">${w.focus}</div>
+          <div class="week-practice" style="margin-top:2px;font-style:italic;">${w.note}</div>
+        </div>
+        <div class="week-practice">${w.practices}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+// PRACTICES
+let activeFilter = 'all';
+function renderPractices(filter) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+  const filtered = filter === 'all' ? PRACTICES_LIB : PRACTICES_LIB.filter(p => {
+    if(filter.startsWith('p')) return p.principle === parseInt(filter.slice(1));
+    return p.type === filter;
+  });
+  document.getElementById('practice-list').innerHTML = filtered.map(p => {
+    const pr = PRINCIPLES.find(x => x.num === p.principle);
+    const typeClass = {rondo:'tag-rondo',ssr:'tag-ssr',phase:'tag-phase',conditioned:'tag-cond',tactical:'tag-cond',positional:'tag-ssr'}[p.type] || '';
+    return `<div class="practice-item">
+      <div class="practice-title">${p.title}</div>
+      <div class="practice-desc">${p.desc}</div>
+      <div>
+        <span class="tag ${typeClass}">${p.type}</span>
+        <span class="tag" style="background:rgba(56,189,248,0.08);color:var(--muted);">P${p.principle}: ${pr?.title||''}</span>
+        ${p.players?`<span class="tag" style="background:rgba(255,255,255,0.04);color:var(--muted);">${p.players} spelers</span>`:''}
+      </div>
+    </div>`;
+  }).join('') || '<div style="font-size:14px;color:var(--muted);">Geen oefeningen gevonden.</div>';
+}
+
+function buildFilters() {
+  const el = document.getElementById('practice-filters');
+  const types = [{k:'all',l:'Alle'},{k:'rondo',l:'Rondo'},{k:'ssr',l:'SSG'},{k:'phase',l:'Phase of Play'},{k:'conditioned',l:'Conditioned'},{k:'tactical',l:'Tactical'}];
+  el.innerHTML = types.map(t=>`<button class="filter-btn ${t.k==='all'?'active':''}" data-filter="${t.k}" onclick="renderPractices('${t.k}')">${t.l}</button>`).join('') +
+    PRINCIPLES.map(p=>`<button class="filter-btn" data-filter="p${p.num}" onclick="renderPractices('p${p.num}')">P${p.num}</button>`).join('');
+}
+
+// FEEDBACK
+function renderFeedbackSection() {
+  const el = document.getElementById('players-list');
+  el.innerHTML = PLAYERS.map(p => {
+    const count = feedbackData.filter(f => f.player === p).length;
+    return `<div class="player-row">
+      <span class="player-name">${p}</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        ${count > 0 ? `<span style="font-size:11px;color:var(--muted);">${count}x feedback</span>` : ''}
+        <button class="fb-btn" onclick="openFeedbackModal('${p}')">+ Feedback</button>
+      </div>
+    </div>`;
+  }).join('');
+  renderFeedbackList();
+}
+
+function renderFeedbackList() {
+  const el = document.getElementById('feedback-list');
+  if(!feedbackData.length) { el.innerHTML = '<div style="font-size:14px;color:var(--muted);">Nog geen feedback opgeslagen.</div>'; return; }
+  const sorted = [...feedbackData].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 20);
+  el.innerHTML = sorted.map((f,i) => {
+    const ratingMap = {bad:'😕 Matig',ok:'😐 Voldoende',good:'👍 Goed',great:'⭐ Uitstekend'};
+    const prName = f.principle ? PRINCIPLES.find(p=>p.num===parseInt(f.principle))?.title : '';
+    return `<div class="fb-entry">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <span class="fb-player">${f.player}</span>
+          ${f.rating ? `<span style="margin-left:8px;font-size:12px;color:var(--muted);">${ratingMap[f.rating]||''}</span>` : ''}
+        </div>
+        <button onclick="deleteFeedback(${feedbackData.indexOf(f)})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;">×</button>
+      </div>
+      <div class="fb-meta">${f.date}${prName ? ' · P'+f.principle+': '+prName : ''}</div>
+      ${f.strengths?.length ? `<div style="margin-bottom:4px;">${f.strengths.map(s=>`<span class="strength-badge">${s}</span>`).join(' ')}</div>` : ''}
+      ${f.develop?.length ? `<div style="margin-bottom:4px;">${f.develop.map(s=>`<span class="develop-badge">${s}</span>`).join(' ')}</div>` : ''}
+      ${f.notes ? `<div class="fb-text">${f.notes}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function openFeedbackModal(player) {
+  const sel = document.getElementById('fb-player-sel');
+  sel.innerHTML = PLAYERS.map(p => `<option value="${p}" ${p===player?'selected':''}>${p}</option>`).join('');
+  document.getElementById('modal-player-title').textContent = player ? 'Feedback — ' + player : 'Nieuwe Feedback';
+  document.getElementById('fb-notes').value = '';
+  document.getElementById('fb-principle-sel').value = '';
+  currentRating = '';
+  document.querySelectorAll('[id^=rate-]').forEach(b => { b.classList.remove('sel','sel-str','sel-dev','sel-wk'); });
+  document.querySelectorAll('.rating-opt').forEach(b => b.classList.remove('sel','sel-str','sel-dev','sel-wk'));
+  document.getElementById('fb-modal').classList.add('show');
+}
+
+function closeFeedbackModal() { document.getElementById('fb-modal').classList.remove('show'); }
+
+function toggleTag(btn, type) {
+  const classes = {strength:['sel','sel-str'], develop:['sel','sel-dev']};
+  const cls = classes[type];
+  const isOn = btn.classList.contains('sel');
+  btn.classList.toggle('sel', !isOn);
+  btn.classList.toggle(cls[1], !isOn);
+}
+
+function setRating(r) {
+  currentRating = r;
+  const colorMap = {bad:'sel-wk',ok:'sel-dev',good:'sel-str',great:'sel-str'};
+  ['bad','ok','good','great'].forEach(k => {
+    const el = document.getElementById('rate-'+k);
+    el.classList.remove('sel','sel-str','sel-dev','sel-wk');
+    if(k === r) { el.classList.add('sel', colorMap[k]); }
+  });
+}
+
+function saveFeedback() {
+  const player = document.getElementById('fb-player-sel').value;
+  const principle = document.getElementById('fb-principle-sel').value;
+  const notes = document.getElementById('fb-notes').value.trim();
+  const strengths = [...document.querySelectorAll('#strengths-group .sel')].map(b=>b.textContent);
+  const develop = [...document.querySelectorAll('#develop-group .sel')].map(b=>b.textContent);
+  if(!player) return;
+  feedbackData.unshift({player,principle,notes,strengths,develop,rating:currentRating,date:new Date().toLocaleDateString('nl-NL')});
+  localStorage.setItem('tactical_feedback', JSON.stringify(feedbackData));
+  closeFeedbackModal();
+  renderFeedbackSection();
+}
+
+function deleteFeedback(idx) {
+  feedbackData.splice(idx, 1);
+  localStorage.setItem('tactical_feedback', JSON.stringify(feedbackData));
+  renderFeedbackSection();
+}
+
+function showAllFeedback() {
+  document.getElementById('feedback-list').innerHTML = feedbackData.map((f,i) => {
+    const ratingMap = {bad:'😕 Matig',ok:'😐 Voldoende',good:'👍 Goed',great:'⭐ Uitstekend'};
+    const prName = f.principle ? PRINCIPLES.find(p=>p.num===parseInt(f.principle))?.title : '';
+    return `<div class="fb-entry">
+      <div style="display:flex;justify-content:space-between;">
+        <span class="fb-player">${f.player}</span>
+        <span style="font-size:12px;color:var(--muted);">${ratingMap[f.rating]||''}</span>
+      </div>
+      <div class="fb-meta">${f.date}${prName?' · P'+f.principle+': '+prName:''}</div>
+      ${f.strengths?.length?`<div>${f.strengths.map(s=>`<span class="strength-badge">${s}</span>`).join(' ')}</div>`:''}
+      ${f.develop?.length?`<div>${f.develop.map(s=>`<span class="develop-badge">${s}</span>`).join(' ')}</div>`:''}
+      ${f.notes?`<div class="fb-text">${f.notes}</div>`:''}
+    </div>`;
+  }).join('') || '<div style="font-size:14px;color:var(--muted);">Geen feedback.</div>';
+}
+
+renderPrinciples();
+renderSeasonPlan();
+buildFilters();
+renderPractices('all');
+</script>
+</body>
+</html>
